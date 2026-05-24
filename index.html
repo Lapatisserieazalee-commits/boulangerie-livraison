@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boulangerie Al Amal — Commande</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#f5f5f5;color:#1a1a1a}
+.header{background:#1D9E75;color:#fff;padding:16px;display:flex;align-items:center;gap:10px}
+.header h1{font-size:18px;font-weight:500}
+.header p{font-size:12px;opacity:.8}
+.tab-bar{display:flex;background:#fff;border-bottom:1px solid #eee}
+.tab{flex:1;padding:12px;font-size:13px;font-weight:500;color:#888;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer}
+.tab.active{color:#1D9E75;border-bottom-color:#1D9E75}
+.content{padding:16px}
+.product-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.product-card{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;cursor:pointer}
+.product-card.selected{border:2px solid #1D9E75;background:#E1F5EE}
+.product-emoji{font-size:28px;display:block;margin-bottom:6px}
+.product-name{font-size:13px;font-weight:500}
+.product-price{font-size:12px;color:#888;margin-top:2px}
+.product-qty{display:flex;align-items:center;gap:6px;margin-top:8px}
+.qty-btn{width:26px;height:26px;border-radius:50%;border:1px solid #ddd;background:#f5f5f5;font-size:16px;cursor:pointer}
+.qty-num{font-size:13px;font-weight:500;min-width:16px;text-align:center}
+.section-label{font-size:11px;font-weight:500;color:#888;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
+.input-field{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-bottom:8px}
+.btn-primary{width:100%;padding:12px;background:#1D9E75;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;margin-top:8px}
+.btn-primary:disabled{background:#ccc;cursor:not-allowed}
+.btn-secondary{width:100%;padding:10px;background:#f5f5f5;color:#333;border:1px solid #ddd;border-radius:8px;font-size:13px;cursor:pointer;margin-top:6px}
+.order-card{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.order-name{font-size:14px;font-weight:500}
+.order-addr{font-size:12px;color:#888;margin-top:2px}
+.order-items{font-size:12px;color:#888;margin-top:4px}
+.badge{font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px}
+.badge-nouveau{background:#E6F1FB;color:#0C447C}
+.badge-enroute{background:#E1F5EE;color:#085041}
+.badge-livre{background:#f5f5f5;color:#444}
+.delivery-panel{background:#E1F5EE;border:1px solid #9FE1CB;border-radius:12px;padding:14px;margin-bottom:12px}
+.delivery-title{font-size:13px;font-weight:500;color:#085041;margin-bottom:4px}
+.eta-display{font-size:32px;font-weight:500;color:#085041;margin:6px 0}
+.btn-gps{width:100%;padding:10px;background:#1D9E75;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;margin-top:8px}
+.btn-whatsapp{width:100%;padding:10px;background:#25D366;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;margin-top:6px}
+.btn-livre{width:100%;padding:10px;background:#fff;color:#085041;border:1px solid #9FE1CB;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;margin-top:6px}
+.route-step{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.step-num{width:22px;height:22px;border-radius:50%;background:#E1F5EE;color:#085041;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-num.done{background:#9FE1CB}
+.step-name{font-size:13px;font-weight:500}
+.step-addr{font-size:12px;color:#888;margin-top:1px}
+.step-dist{font-size:11px;color:#aaa;margin-top:2px}
+.success-box{text-align:center;padding:40px 16px}
+.toast{position:fixed;bottom:16px;left:16px;right:16px;background:#1D9E75;color:#fff;padding:12px 16px;border-radius:8px;font-size:13px;font-weight:500;opacity:0;transition:opacity .3s;z-index:100;pointer-events:none}
+.toast.show{opacity:1}
+.screen{display:none}
+.screen.active{display:block}
+.summary-bar{background:#f5f5f5;border-radius:8px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.empty-state{text-align:center;padding:40px 0;color:#888;font-size:14px}
+.order-header{display:flex;justify-content:space-between;align-items:flex-start}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span style="font-size:24px">🥐</span>
+  <div>
+    <h1>Boulangerie Al Amal</h1>
+    <p>Commande & livraison à domicile</p>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('client',this)">🛒 Client</button>
+  <button class="tab" onclick="showTab('boulanger',this)">📋 Boulangerie</button>
+  <button class="tab" onclick="showTab('livreur',this)">🚐 Livreur</button>
+</div>
+
+<div id="tab-client" class="screen active">
+  <div class="content" id="client-order-screen">
+    <p class="section-label">Choisissez vos produits</p>
+    <div class="product-grid" id="product-grid"></div>
+    <div id="btn-suivant-wrap">
+      <button class="btn-primary" id="btn-suivant" onclick="allerFormulaire()" disabled>Suivant →</button>
+    </div>
+    <div id="client-form" style="display:none">
+      <p class="section-label">Vos informations</p>
+      <input class="input-field" id="c-nom" placeholder="Votre nom">
+      <input class="input-field" id="c-tel" placeholder="Téléphone (ex: 06 12 34 56 78)">
+      <input class="input-field" id="c-adresse" placeholder="Adresse de livraison">
+      <div class="summary-bar">
+        <span style="font-size:13px;color:#888">Total</span>
+        <strong id="total-display">0.00 Dh</strong>
+      </div>
+      <button class="btn-primary" onclick="passerCommande()">Confirmer la commande</button>
+      <button class="btn-secondary" onclick="retourProduits()">← Modifier les produits</button>
+    </div>
+  </div>
+  <div class="content" id="client-success-screen" style="display:none">
+    <div class="success-box">
+      <div style="font-size:48px;margin-bottom:12px">✅</div>
+      <p style="font-size:18px;font-weight:500;margin-bottom:6px">Commande envoyée !</p>
+      <p style="font-size:14px;color:#888">Nous préparons votre commande.<br>Vous recevrez un message WhatsApp avant la livraison.</p>
+      <button class="btn-secondary" style="margin-top:20px" onclick="nouvelleCommande()">Nouvelle commande</button>
+    </div>
+  </div>
+</div>
+
+<div id="tab-boulanger" class="screen">
+  <div class="content">
+    <p class="section-label" id="boulanger-subtitle">0 commande en attente</p>
+    <div id="orders-list">
+      <div class="empty-state">
+        <div style="font-size:32px;margin-bottom:8px">📭</div>
+        Aucune commande pour l'instant.
+      </div>
+    </div>
+    <button class="btn-primary" id="btn-optimiser" onclick="optimiserTournee()" style="display:none">🗺️ Optimiser la tournée</button>
+  </div>
+</div>
+
+<div id="tab-livreur" class="screen">
+  <div class="content">
+    <p class="section-label" id="livreur-subtitle">En attente d'une tournée</p>
+    <div id="livreur-content">
+      <div class="empty-state">
+        <div style="font-size:32px;margin-bottom:8px">🗺️</div>
+        La tournée apparaîtra ici après optimisation.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PRODUITS=[
+  {id:'baguette',nom:'Baguette',emoji:'🥖',prix:2.5},
+  {id:'croissant',nom:'Croissant',emoji:'🥐',prix:4.0},
+  {id:'pain',nom:'Pain complet',emoji:'🍞',prix:6.0},
+  {id:'millefeuille',nom:'Mille-feuille',emoji:'🎂',prix:8.0},
+];
+let panier={},commandes=[],tournee=[],currentStep=0;
+
+function initProduits(){
+  const grid=document.getElementById('product-grid');
+  grid.innerHTML='';
+  PRODUITS.forEach(p=>{
+    panier[p.id]=panier[p.id]||0;
+    const card=document.createElement('div');
+    card.className='product-card'+(panier[p.id]>0?' selected':'');
+    card.id='card-'+p.id;
+    card.innerHTML=`<span class="product-emoji">${p.emoji}</span>
+      <p class="product-name">${p.nom}</p>
+      <p class="product-price">${p.prix.toFixed(2)} Dh</p>
+      <div class="product-qty">
+        <button class="qty-btn" onclick="changeQty('${p.id}',-1)">−</button>
+        <span class="qty-num" id="qty-${p.id}">${panier[p.id]}</span>
+        <button class="qty-btn" onclick="changeQty('${p.id}',1)">+</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+  updateBtnSuivant();
+}
+
+function changeQty(id,delta){
+  panier[id]=Math.max(0,(panier[id]||0)+delta);
+  document.getElementById('qty-'+id).textContent=panier[id];
+  document.getElementById('card-'+id).classList.toggle('selected',panier[id]>0);
+  updateBtnSuivant();
+}
+
+function totalPanier(){
+  return PRODUITS.reduce((s,p)=>s+p.prix*(panier[p.id]||0),0);
+}
+
+function updateBtnSuivant(){
+  document.getElementById('btn-suivant').disabled=totalPanier()===0;
+}
+
+function allerFormulaire(){
+  document.getElementById('client-form').style.display='block';
+  document.getElementById('btn-suivant-wrap').style.display='none';
+  document.getElementById('total-display').textContent=totalPanier().toFixed(2)+' Dh';
+}
+
+function retourProduits(){
+  document.getElementById('client-form').style.display='none';
+  document.getElementById('btn-suivant-wrap').style.display='block';
+}
+
+function resumeCommande(){
+  return PRODUITS.filter(p=>panier[p.id]>0).map(p=>panier[p.id]+'× '+p.nom).join(', ');
+}
+
+function passerCommande(){
+  const nom=document.getElementById('c-nom').value.trim();
+  const tel=document.getElementById('c-tel').value.trim();
+  const adresse=document.getElementById('c-adresse').value.trim();
+  if(!nom||!tel||!adresse){showToast('Merci de remplir tous les champs.');return;}
+  commandes.push({id:Date.now(),nom,tel,adresse,items:resumeCommande(),total:totalPanier(),statut:'nouveau'});
+  document.getElementById('client-order-screen').style.display='none';
+  document.getElementById('client-success-screen').style.display='block';
+  renderBoulanger();
+  showToast('Commande enregistrée !');
+}
+
+function nouvelleCommande(){
+  panier={};
+  document.getElementById('client-order-screen').style.display='block';
+  document.getElementById('client-success-screen').style.display='none';
+  document.getElementById('client-form').style.display='none';
+  document.getElementById('btn-suivant-wrap').style.display='block';
+  ['c-nom','c-tel','c-adresse'].forEach(id=>document.getElementById(id).value='');
+  initProduits();
+}
+
+function renderBoulanger(){
+  const pending=commandes.filter(c=>c.statut!=='livré').length;
+  document.getElementById('boulanger-subtitle').textContent=pending+' commande'+(pending>1?'s':'')+' en attente';
+  const list=document.getElementById('orders-list');
+  if(commandes.length===0){
+    list.innerHTML='<div class="empty-state"><div style="font-size:32px;margin-bottom:8px">📭</div>Aucune commande pour l\'instant.</div>';
+    document.getElementById('btn-optimiser').style.display='none';
+    return;
+  }
+  list.innerHTML=commandes.map(c=>`
+    <div class="order-card">
+      <div class="order-header">
+        <div>
+          <p class="order-name">${c.nom}</p>
+          <p class="order-addr">📍 ${c.adresse}</p>
+          <p class="order-items">${c.items} — <strong>${c.total.toFixed(2)} Dh</strong></p>
+        </div>
+        <span class="badge badge-${c.statut==='nouveau'?'nouveau':c.statut==='en route'?'enroute':'livre'}">${c.statut}</span>
+      </div>
+    </div>`).join('');
+  document.getElementById('btn-optimiser').style.display=commandes.some(c=>c.statut==='nouveau')?'block':'none';
+}
+
+function optimiserTournee(){
+  const pending=commandes.filter(c=>c.statut==='nouveau');
+  if(!pending.length)return;
+  const dists=[1.2,2.4,3.1,1.8,2.9,3.5];
+  tournee=pending.map((c,i)=>({...c,ordre:i+1,distance:dists[i%dists.length],temps:Math.round(dists[i%dists.length]*4+3)}));
+  currentStep=0;
+  pending.forEach(c=>c.statut='en route');
+  renderBoulanger();
+  renderLivreur();
+  showToast('Tournée optimisée ! '+tournee.length+' arrêt(s).');
+}
+
+function renderLivreur(){
+  if(!tournee.length)return;
+  const done=tournee.filter(s=>s.statut==='livré').length;
+  document.getElementById('livreur-subtitle').textContent=done+'/'+tournee.length+' livraisons effectuées';
+  const current=tournee[currentStep];
+  let html='';
+  if(current&&current.statut!=='livré'){
+    html+=`<div class="delivery-panel">
+      <p class="delivery-title">🚚 Livraison en cours — arrêt ${current.ordre}</p>
+      <p style="font-size:12px;color:#0F6E56;margin-bottom:10px">${current.nom} · ${current.adresse}</p>
+      <p style="font-size:11px;color:#0F6E56">Temps estimé d'arrivée</p>
+      <p class="eta-display">${current.temps} min</p>
+      <p style="font-size:12px;color:#0F6E56">${current.items}</p>
+      <button class="btn-gps" onclick="lancerGPS('${current.adresse}')">📍 Ouvrir GPS</button>
+      <button class="btn-whatsapp" onclick="envoyerWhatsApp('${current.tel}','${current.nom}',${current.temps})">💬 Envoyer ETA WhatsApp</button>
+      <button class="btn-livre" onclick="marquerLivre(${current.id})">✅ Marquer comme livré</button>
+    </div>`;
+  }
+  html+='<p class="section-label">Itinéraire complet</p>';
+  tournee.forEach(s=>{
+    const isDone=s.statut==='livré';
+    html+=`<div class="route-step">
+      <div class="step-num ${isDone?'done':''}">${isDone?'✓':s.ordre}</div>
+      <div style="flex:1">
+        <p class="step-name">${s.nom}</p>
+        <p class="step-addr">${s.adresse}</p>
+        <p class="step-dist">${s.distance.toFixed(1)} km · ~${s.temps} min</p>
+      </div>
+      <span class="badge badge-${isDone?'livre':'enroute'}">${isDone?'livré':'en route'}</span>
+    </div>`;
+  });
+  document.getElementById('livreur-content').innerHTML=html;
+}
+
+function lancerGPS(adresse){
+  window.open('https://maps.google.com/?q='+encodeURIComponent(adresse),'_blank');
+  showToast('GPS ouvert → '+adresse);
+}
+
+function envoyerWhatsApp(tel,nom,eta){
+  const msg='Bonjour '+nom+' ! 👋 Votre livraison de la Boulangerie Al Amal arrive dans environ '+eta+' minutes. 🥖';
+  window.open('https://wa.me/'+tel.replace(/\s/g,'')+'?text='+encodeURIComponent(msg),'_blank');
+  showToast('WhatsApp ouvert pour '+nom);
+}
+
+function marquerLivre(id){
+  const s=tournee.find(t=>t.id===id);
+  const c=commandes.find(c=>c.id===id);
+  if(s)s.statut='livré';
+  if(c)c.statut='livré';
+  currentStep++;
+  renderBoulanger();
+  renderLivreur();
+  showToast(currentStep>=tournee.length?'🎉 Tournée terminée !':'Livraison confirmée. Client suivant chargé.');
+}
+
+function showTab(tab,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+initProduits();
+renderBoulanger();
+</script>
+</body>
+</html>
